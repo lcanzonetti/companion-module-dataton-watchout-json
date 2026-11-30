@@ -76,9 +76,8 @@ Variables update in real-time via SSE and are refreshed every 30 seconds via pol
 
 ### Timeline Status
 
-- **Timeline Running**: Indicates if a timeline is currently playing
-- **Timeline Paused**: Indicates if a timeline is paused
-- **Timeline Stopped**: Indicates if a timeline is stopped
+- **Timeline State: Play/Pause/Stop colors**: One feedback for all states. Pick the foreground/background color for Play, Pause and Stop; the button changes accordingly. Untick _Change colors when stopped_ to keep the button's own style while the timeline is stopped. Until Watchout has reported a state for the timeline, the button keeps its own style.
+- **Timeline State**: Boolean feedback, true when the timeline is in the selected state (Stop, Play or Pause). Needs one instance per state, but supports _Invert_ and can be used as a condition in Triggers.
 
 ### Cue Set Status
 

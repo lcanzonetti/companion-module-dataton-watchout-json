@@ -259,7 +259,7 @@ class ModuleInstance extends InstanceBase {
 
 					if (collectedData.value && collectedData.value.timelines) {
 						this.updateTimelinesFromArray(collectedData.value.timelines)
-						this.checkFeedbacks('timeLineState')
+						this.checkFeedbacks('timeLineState', 'timelineStateColors')
 					}
 					break
 
@@ -341,7 +341,7 @@ class ModuleInstance extends InstanceBase {
 			this.setVariableValues({
 				heartbeat: date.toString(),
 			})
-			this.checkFeedbacks('timeLineState')
+			this.checkFeedbacks('timeLineState', 'timelineStateColors')
 		} catch (e) {
 			this.log('error', `API heartbeat Request failed (${e.message})`)
 			this.updateStatus(InstanceStatus.UnknownError, e.code)

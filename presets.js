@@ -289,27 +289,20 @@ const getPresets = (instance) => {
 					up: [],
 				},
 			],
+			// One combined feedback instead of two boolean ones (run + pause).
+			// styleStop: false keeps the black base style when stopped, as before.
 			feedbacks: [
 				{
-					feedbackId: 'timeLineState',
+					feedbackId: 'timelineStateColors',
 					options: {
 						timeline: key,
-						playbackStatus: 'run',
-					},
-					style: {
-						color: combineRgb(255, 255, 255),
-						bgcolor: combineRgb(0, 204, 0),
-					},
-				},
-				{
-					feedbackId: 'timeLineState',
-					options: {
-						timeline: key,
-						playbackStatus: 'pause',
-					},
-					style: {
-						color: combineRgb(0, 0, 0),
-						bgcolor: combineRgb(255, 255, 0),
+						runfg: combineRgb(255, 255, 255),
+						runbg: combineRgb(0, 204, 0),
+						pausefg: combineRgb(0, 0, 0),
+						pausebg: combineRgb(255, 255, 0),
+						styleStop: false,
+						stopfg: combineRgb(255, 255, 255),
+						stopbg: combineRgb(0, 0, 204),
 					},
 				},
 			],
@@ -383,27 +376,20 @@ const getPresets = (instance) => {
 					up: [],
 				},
 			],
+			// One combined feedback instead of two boolean ones (run + pause).
+			// styleStop: false keeps the black base style when stopped, as before.
 			feedbacks: [
 				{
-					feedbackId: 'timeLineState',
+					feedbackId: 'timelineStateColors',
 					options: {
 						timeline: key,
-						playbackStatus: 'run',
-					},
-					style: {
-						color: combineRgb(255, 255, 255),
-						bgcolor: combineRgb(0, 204, 0),
-					},
-				},
-				{
-					feedbackId: 'timeLineState',
-					options: {
-						timeline: key,
-						playbackStatus: 'pause',
-					},
-					style: {
-						color: combineRgb(0, 0, 0),
-						bgcolor: combineRgb(255, 255, 0),
+						runfg: combineRgb(255, 255, 255),
+						runbg: combineRgb(0, 204, 0),
+						pausefg: combineRgb(0, 0, 0),
+						pausebg: combineRgb(255, 255, 0),
+						styleStop: false,
+						stopfg: combineRgb(255, 255, 255),
+						stopbg: combineRgb(0, 0, 204),
 					},
 				},
 			],
