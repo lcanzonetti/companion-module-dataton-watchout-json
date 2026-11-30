@@ -1,4 +1,5 @@
 const { combineRgb } = require('@companion-module/base')
+const { TIMELINE_STATE_COLORS } = require('./feedbacks.js')
 
 /**
  * Generates preset button definitions for the Companion Watchout module.
@@ -296,13 +297,13 @@ const getPresets = (instance) => {
 					feedbackId: 'timelineStateColors',
 					options: {
 						timeline: key,
-						runfg: combineRgb(255, 255, 255),
-						runbg: combineRgb(0, 204, 0),
-						pausefg: combineRgb(0, 0, 0),
-						pausebg: combineRgb(255, 255, 0),
+						runfg: TIMELINE_STATE_COLORS.run.fg,
+						runbg: TIMELINE_STATE_COLORS.run.bg,
+						pausefg: TIMELINE_STATE_COLORS.pause.fg,
+						pausebg: TIMELINE_STATE_COLORS.pause.bg,
 						styleStop: false,
-						stopfg: combineRgb(255, 255, 255),
-						stopbg: combineRgb(0, 0, 204),
+						stopfg: TIMELINE_STATE_COLORS.stop.fg,
+						stopbg: TIMELINE_STATE_COLORS.stop.bg,
 					},
 				},
 			],
@@ -383,13 +384,13 @@ const getPresets = (instance) => {
 					feedbackId: 'timelineStateColors',
 					options: {
 						timeline: key,
-						runfg: combineRgb(255, 255, 255),
-						runbg: combineRgb(0, 204, 0),
-						pausefg: combineRgb(0, 0, 0),
-						pausebg: combineRgb(255, 255, 0),
+						runfg: TIMELINE_STATE_COLORS.run.fg,
+						runbg: TIMELINE_STATE_COLORS.run.bg,
+						pausefg: TIMELINE_STATE_COLORS.pause.fg,
+						pausebg: TIMELINE_STATE_COLORS.pause.bg,
 						styleStop: false,
-						stopfg: combineRgb(255, 255, 255),
-						stopbg: combineRgb(0, 0, 204),
+						stopfg: TIMELINE_STATE_COLORS.stop.fg,
+						stopbg: TIMELINE_STATE_COLORS.stop.bg,
 					},
 				},
 			],

@@ -6,6 +6,7 @@ const { combineRgb } = require('@companion-module/base')
  * (green = running, yellow = paused, blue = stopped), so buttons built with the
  * new feedback look the same as the ones built with the old boolean feedbacks.
  * Note: the WO6 module used red for "stopped"; change the default here if you prefer that.
+ * Exported (see bottom of file) so presets.js uses the same values instead of repeating them.
  */
 const TIMELINE_STATE_COLORS = {
 	run: { fg: combineRgb(255, 255, 255), bg: combineRgb(0, 204, 0) },
@@ -128,6 +129,8 @@ module.exports = async function (instance) {
 				{
 					// Lets the button fall back to its own base style when the timeline is stopped,
 					// which is what most "Play" / "Toggle" buttons want.
+					// Unticking it only hides the Stop color pickers: their values stay stored on purpose,
+					// so ticking it again restores the colors the user had chosen.
 					type: 'checkbox',
 					label: 'Change colors when stopped',
 					id: 'styleStop',
@@ -244,3 +247,6 @@ module.exports = async function (instance) {
 		// },
 	})
 }
+
+// Shared with presets.js so preset buttons use the same default colors as the feedback.
+module.exports.TIMELINE_STATE_COLORS = TIMELINE_STATE_COLORS
