@@ -3,16 +3,14 @@ const { formatCountdown } = require('./countdowns.js')
 
 /**
  * Default colours for the combined timeline state feedback.
- * They match the colours already used by this module's timeline presets
- * (green = running, yellow = paused, blue = stopped), so buttons built with the
- * new feedback look the same as the ones built with the old boolean feedbacks.
- * Note: the WO6 module used red for "stopped"; change the default here if you prefer that.
+ * Running and paused match this module's timeline presets (green / yellow).
+ * Stopped is full red, as in the WO6 module (the old boolean Stop preset uses blue).
  * Exported (see bottom of file) so presets.js uses the same values instead of repeating them.
  */
 const TIMELINE_STATE_COLORS = {
 	run: { fg: combineRgb(255, 255, 255), bg: combineRgb(0, 204, 0) },
 	pause: { fg: combineRgb(0, 0, 0), bg: combineRgb(255, 255, 0) },
-	stop: { fg: combineRgb(255, 255, 255), bg: combineRgb(0, 0, 204) },
+	stop: { fg: combineRgb(255, 255, 255), bg: combineRgb(255, 0, 0) },
 }
 
 /**
