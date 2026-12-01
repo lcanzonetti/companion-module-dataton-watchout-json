@@ -33,6 +33,8 @@ class ModuleInstance extends InstanceBase {
 		this.countdowns = {}
 		this.countdownCues = {}
 		this.countdownVarCache = {}
+		// Fingerprint of the show structure the action/feedback/preset definitions were last built from
+		this.structureSignature = null
 		this.CHOICES_TIMELINES = []
 		this.CHOICES_CUES = []
 		this.CHOICES_SNAPSHOTS = []
@@ -179,10 +181,8 @@ class ModuleInstance extends InstanceBase {
 				}
 
 				this.log('debug', 'Show info loaded successfully')
-				this.updateActions()
+				this.refreshDefinitions(true)
 				this.updateVariables()
-				this.updatePresets()
-				this.updateFeedbacks()
 
 				// Now that we have the show info, we can start the SSE stream
 				this.readSSEStream(this.sseUrl)
@@ -312,6 +312,7 @@ class ModuleInstance extends InstanceBase {
 
 		this.pollingShowInfo = setInterval(async () => {
 			try {
+				const previousCueSets = JSON.stringify(this.cueSets)
 				await this.getShowInfo()
 
 				if (!this.connected && !this.es && this.sseUrl) {
@@ -319,10 +320,19 @@ class ModuleInstance extends InstanceBase {
 					this.readSSEStream(this.sseUrl)
 				}
 
-				// Update UI elements when timeline structure changes
-				this.updateActions()
+				// Rebuild actions, feedbacks and presets only when the show structure changed
+				// (timelines/cues added, removed or renamed, cue sets, media presets).
+				// Before, feedbacks were never rebuilt here, so their dropdowns kept the
+				// timeline list from connection start until the connection was restarted.
+				if (this.refreshDefinitions(false)) {
+					this.log('info', 'Show structure changed: actions, feedbacks and presets updated')
+				}
 				this.updateVariables()
-				this.updatePresets()
+
+				// The cue set state is only read by this poll (it is not in the SSE stream)
+				if (JSON.stringify(this.cueSets) !== previousCueSets) {
+					this.checkFeedbacks('cueSetActive')
+				}
 			} catch (error) {
 				this.log('debug', `Polling show info failed: ${error.message}`)
 			}
@@ -537,6 +547,37 @@ class ModuleInstance extends InstanceBase {
 		}
 
 		return timelines
+	}
+
+	/**
+	 * Fingerprint of everything the action, feedback and preset definitions are built from:
+	 * timelines (in display order, which also reflects the "sort on name" option), their cues,
+	 * cue set names and media presets. Runtime state (playback, active cue set variant) is
+	 * deliberately left out, so it does not trigger rebuilds.
+	 * @returns {string}
+	 */
+	getStructureSignature() {
+		return JSON.stringify({
+			timelines: this.getSortedTimelines().map((t) => [t.id, t.name, t.data.cues || null]),
+			cueSets: Object.keys(this.cueSets || {}).sort(),
+			mediaPresets: (this.snapshots && this.snapshots.presets) || null,
+		})
+	}
+
+	/**
+	 * Rebuilds action, feedback and preset definitions if the show structure changed since the last build.
+	 * Order matters: updateActions() fills the CHOICES_* lists that the feedback dropdowns use.
+	 * @param {boolean} force - rebuild even if nothing changed (connection start / config change)
+	 * @returns {boolean} true if the definitions were rebuilt
+	 */
+	refreshDefinitions(force) {
+		const signature = this.getStructureSignature()
+		if (!force && signature === this.structureSignature) return false
+		this.structureSignature = signature
+		this.updateActions()
+		this.updateFeedbacks()
+		this.updatePresets()
+		return true
 	}
 
 	/**

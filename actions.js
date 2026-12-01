@@ -366,7 +366,10 @@ const getActions = (instance) => {
 
 				const resultData2 = await response2.json()
 				instance.log('debug', `API received: ${JSON.stringify(resultData2)}`)
-				instance.CHOICES_CUESETS = resultData2
+				// Store the new state where the 'Cue Set State' feedback reads it, and refresh that feedback
+				// (this used to overwrite the dropdown list CHOICES_CUESETS with the state object instead)
+				instance.cueSets = resultData2 || {}
+				instance.checkFeedbacks('cueSetActive')
 			} catch (error) {
 				instance.log('error', `API error: ${error.message}`)
 			}

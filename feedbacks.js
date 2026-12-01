@@ -305,8 +305,8 @@ module.exports = async function (instance) {
 					label: 'Cue Set',
 					id: 'cueSet',
 					default:
-						instance.CHOICES_CUE_SETS && instance.CHOICES_CUE_SETS.length > 0 ? instance.CHOICES_CUE_SETS[0].id : '',
-					choices: instance.CHOICES_CUE_SETS || [],
+						instance.CHOICES_CUESETS && instance.CHOICES_CUESETS.length > 0 ? instance.CHOICES_CUESETS[0].id : '',
+					choices: instance.CHOICES_CUESETS || [],
 				},
 				{
 					type: 'textinput',
