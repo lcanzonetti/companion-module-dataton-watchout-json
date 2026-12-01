@@ -5,6 +5,7 @@ const { getActions } = require('./actions')
 const { getPresets } = require('./presets')
 const UpdateFeedbacks = require('./feedbacks.js')
 const { createVariableDefinitions, setDynamicVariables } = require('./variables.js')
+const { updateCountdowns } = require('./countdowns.js')
 
 /**
  * Main module instance for the Companion Watchout integration.
@@ -28,6 +29,10 @@ class ModuleInstance extends InstanceBase {
 		this.sseUrl = ''
 		this.playbackStatus = []
 		this.mediaPresetsActive = []
+		// Countdown state (see countdowns.js)
+		this.countdowns = {}
+		this.countdownCues = {}
+		this.countdownVarCache = {}
 		this.CHOICES_TIMELINES = []
 		this.CHOICES_CUES = []
 		this.CHOICES_SNAPSHOTS = []
@@ -79,6 +84,9 @@ class ModuleInstance extends InstanceBase {
 				const wasConnected = this.connected
 
 				this.connected = false
+
+				// Countdowns only arrive through SSE: without it the last values would freeze on the buttons
+				updateCountdowns(this, [])
 
 				if (readyState === EventSource.CONNECTING) {
 					this.log(wasConnected ? 'warn' : 'debug', `SSE reconnecting: ${message}`)
@@ -238,14 +246,9 @@ class ModuleInstance extends InstanceBase {
 			const collectedData = JSON.parse(event.data)
 			switch (collectedData.kind) {
 				case 'timelineCountdowns':
-					// console.log('timelineCountdowns event received', JSON.stringify(collectedData.value))
+					// Full list of active countdowns, about 10x per second, e.g.
 					// [{"timelineId":"12","timelineName":"DEMO Vibes","cueId":"5","cueName":null,"delta":-16475,"status":"pre"}]
-					if (collectedData.value && collectedData.value.length > 0) {
-						const countdown = collectedData.value[0]
-						this.setVariableValues({
-							[`timeline_${countdown.timelineId}_cue_${countdown.cueId}`]: this.msToTime(countdown.delta),
-						})
-					}
+					updateCountdowns(this, collectedData.value)
 					break
 
 				case 'playbackState':
@@ -457,6 +460,7 @@ class ModuleInstance extends InstanceBase {
 
 		// Reset connection state
 		this.connected = false
+		updateCountdowns(this, [])
 
 		// Re-initialize with new config
 		await this.init(config)

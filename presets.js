@@ -1,5 +1,5 @@
 const { combineRgb } = require('@companion-module/base')
-const { TIMELINE_STATE_COLORS } = require('./feedbacks.js')
+const { TIMELINE_STATE_COLORS, COUNTDOWN_PHASE_COLORS } = require('./feedbacks.js')
 
 /**
  * Generates preset button definitions for the Companion Watchout module.
@@ -437,7 +437,32 @@ const getPresets = (instance) => {
 			},
 		],
 	}
-})	/**
+		/**
+		 * Preset: Countdown display (no action)
+		 * Shows the timeline name and its Count Down / Count Up marker time; colors follow the phase.
+		 */
+		const countdownOptions = { timeline: key }
+		for (const [phase, c] of Object.entries(COUNTDOWN_PHASE_COLORS)) {
+			countdownOptions[`style_${phase}`] = c.enabled
+			countdownOptions[`${phase}fg`] = c.fg
+			countdownOptions[`${phase}bg`] = c.bg
+		}
+		presets[`${sortIndex}_timeline_countdown_id${key}`] = {
+			type: 'button',
+			category: 'Countdown',
+			name: `Timeline countdown`,
+			style: {
+				text: `$(watchout-json:${key})\\n$(watchout-json:timeline_${key}_countdown)`,
+				size: '14px',
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(0, 0, 0),
+			},
+			steps: [{ down: [], up: [] }],
+			feedbacks: [{ feedbackId: 'timelineCountdownColors', options: countdownOptions }],
+		}
+})
+
+	/**
 	 * Preset: Set Cue Group Variant
 	 */
 	presets[`set_cue_group`] = {

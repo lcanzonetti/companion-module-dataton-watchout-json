@@ -15,6 +15,51 @@ const TIMELINE_STATE_COLORS = {
 }
 
 /**
+ * Default colours for the countdown phase feedback.
+ * Pre and Reached are off by default: a button only lights up in the last 10 s, and a
+ * Count Up marker (which is always 'reached') does not color its button permanently.
+ */
+const COUNTDOWN_PHASE_COLORS = {
+	pre: { enabled: false, fg: combineRgb(255, 255, 255), bg: combineRgb(0, 102, 0) },
+	last10: { enabled: true, fg: combineRgb(0, 0, 0), bg: combineRgb(255, 165, 0) },
+	last5: { enabled: true, fg: combineRgb(255, 255, 255), bg: combineRgb(255, 0, 0) },
+	reached: { enabled: false, fg: combineRgb(255, 255, 255), bg: combineRgb(153, 0, 0) },
+}
+
+/**
+ * Builds the options of one countdown phase: an on/off checkbox plus two color pickers
+ * that are only visible when the checkbox is ticked.
+ * isVisible receives the checkbox id through isVisibleData, because isVisible is serialised
+ * and run in the Companion UI and cannot use variables from this scope.
+ * @param {string} phase - 'pre' | 'last10' | 'last5' | 'reached'
+ * @param {string} label - human readable phase name
+ * @returns {Array<Object>} option definitions
+ */
+const countdownPhaseOptions = (phase, label) => {
+	const flag = `style_${phase}`
+	const isVisible = (options, data) => !!options[data]
+	return [
+		{ type: 'checkbox', label: `Change colors: ${label}`, id: flag, default: COUNTDOWN_PHASE_COLORS[phase].enabled },
+		{
+			type: 'colorpicker',
+			label: `${label}: foreground color`,
+			id: `${phase}fg`,
+			default: COUNTDOWN_PHASE_COLORS[phase].fg,
+			isVisible,
+			isVisibleData: flag,
+		},
+		{
+			type: 'colorpicker',
+			label: `${label}: background color`,
+			id: `${phase}bg`,
+			default: COUNTDOWN_PHASE_COLORS[phase].bg,
+			isVisible,
+			isVisibleData: flag,
+		},
+	]
+}
+
+/**
  * Looks up the last known playback status of a timeline.
  * Watchout 7 reports the status as a string: 'run', 'pause' or 'stop'.
  * @param {Object} instance - The module instance object.
@@ -173,6 +218,46 @@ module.exports = async function (instance) {
 				}
 			},
 		},
+		/**
+		 * Countdown phase feedback for Marker cues with Count Down / Count Up.
+		 * The countdown time itself is shown through the variable $(watchout-json:timeline_<id>_countdown)
+		 * in the button text; this feedback only colors the button by phase, so the text layout stays
+		 * under the user's control. Phases come from Watchout (see countdowns.js).
+		 */
+		timelineCountdownColors: {
+			type: 'advanced',
+			name: 'Timeline Countdown: phase colors',
+			description:
+				'Change the button colors by countdown phase (Pre / Last 10 s / Last 5 s / Reached) of a Count Down or Count Up marker',
+			options: [
+				{
+					type: 'dropdown',
+					label: 'Timeline',
+					id: 'timeline',
+					default:
+						instance.CHOICES_TIMELINES && instance.CHOICES_TIMELINES.length > 0
+							? instance.CHOICES_TIMELINES[0].id
+							: '0',
+					choices: instance.CHOICES_TIMELINES || [],
+				},
+				...countdownPhaseOptions('pre', 'Counting down (more than 10 s)'),
+				...countdownPhaseOptions('last10', 'Last 10 s'),
+				...countdownPhaseOptions('last5', 'Last 5 s'),
+				...countdownPhaseOptions('reached', 'Reached / counting up'),
+			],
+			/**
+			 * Returns the colors of the current phase, or {} (button keeps its own style) when the
+			 * timeline has no active countdown or the phase's checkbox is unticked.
+			 * @param {Object} feedback - The feedback object containing options.
+			 * @returns {Object} Partial button style.
+			 */
+			callback: (feedback) => {
+				const opt = feedback.options
+				const countdown = instance.countdowns && instance.countdowns[opt.timeline]
+				if (!countdown || !opt[`style_${countdown.phase}`]) return {}
+				return { color: opt[`${countdown.phase}fg`], bgcolor: opt[`${countdown.phase}bg`] }
+			},
+		},
 		cueSetActive: {
 			name: 'Cue Set State',
 			type: 'boolean',
@@ -250,3 +335,4 @@ module.exports = async function (instance) {
 
 // Shared with presets.js so preset buttons use the same default colors as the feedback.
 module.exports.TIMELINE_STATE_COLORS = TIMELINE_STATE_COLORS
+module.exports.COUNTDOWN_PHASE_COLORS = COUNTDOWN_PHASE_COLORS
