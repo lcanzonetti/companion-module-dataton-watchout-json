@@ -1,4 +1,5 @@
 const { combineRgb } = require('@companion-module/base')
+const { formatCountdown } = require('./countdowns.js')
 
 /**
  * Default colours for the combined timeline state feedback.
@@ -256,6 +257,38 @@ module.exports = async function (instance) {
 				const countdown = instance.countdowns && instance.countdowns[opt.timeline]
 				if (!countdown || !opt[`style_${countdown.phase}`]) return {}
 				return { color: opt[`${countdown.phase}fg`], bgcolor: opt[`${countdown.phase}bg`] }
+			},
+		},
+		/**
+		 * Countdown time as a VALUE feedback (needs @companion-module/base >= 1.13 and Companion 5.1+ layered buttons).
+		 * A value feedback returns data instead of a style. In a layered button the user links it to the
+		 * text of a second text element, so the countdown appears next to the button's own label
+		 * ("OPENING VIDEO") without typing a variable: the timeline chosen here is all it needs.
+		 */
+		timelineCountdownValue: {
+			type: 'value',
+			name: 'Timeline Countdown: time (value, for layered buttons)',
+			description:
+				'Countdown time of the timeline\'s Count Down / Count Up marker, e.g. "-0:12". Empty when nothing is counting. Link it to the text of a second text element.',
+			options: [
+				{
+					type: 'dropdown',
+					label: 'Timeline',
+					id: 'timeline',
+					default:
+						instance.CHOICES_TIMELINES && instance.CHOICES_TIMELINES.length > 0
+							? instance.CHOICES_TIMELINES[0].id
+							: '0',
+					choices: instance.CHOICES_TIMELINES || [],
+				},
+			],
+			/**
+			 * @param {Object} feedback - The feedback object containing options.
+			 * @returns {string} Formatted countdown, or '' when the timeline has no active countdown.
+			 */
+			callback: (feedback) => {
+				const countdown = instance.countdowns && instance.countdowns[feedback.options.timeline]
+				return countdown ? formatCountdown(countdown.delta) : ''
 			},
 		},
 		cueSetActive: {

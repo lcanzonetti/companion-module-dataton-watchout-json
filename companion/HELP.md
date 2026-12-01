@@ -87,6 +87,10 @@ Variables update in real-time via SSE and are refreshed every 10 seconds via pol
 
 - **Timeline Countdown: phase colors**: One feedback for all countdown phases of a timeline: _Counting down (more than 10 s)_, _Last 10 s_, _Last 5 s_, _Reached / counting up_. Each phase has its own on/off checkbox and colors. By default only the last 10 s (orange) and last 5 s (red) change the button. Put `$(companion-module-name:timeline_TIMELINE_ID_countdown)` in the button text to show the time; the **Countdown** presets do both.
 
+- **Timeline Countdown: time (value, for layered buttons)**: Returns the countdown time of the selected timeline (same text as the `timeline_TIMELINE_ID_countdown` variable, empty when nothing is counting). Requires Companion 5.1 or later. Use it to show the countdown in a second text element, so the button keeps its own label (e.g. "OPENING VIDEO") in the main text:
+  1. In the button editor, **Style** tab, click the **+** (_Add element_) above the element list and choose **Text**. Position and size it where the countdown should appear (e.g. bottom of the button).
+  2. In the **Feedbacks** tab ("Here you can use feedbacks to override properties of the elements you have setup"), add **Timeline Countdown: time** from this connection, pick the timeline, and point it at the **text** of the new text element.
+
 ### Cue Set Status
 
 - **Cue Set Active**: Indicates if a specific cue group variant is active

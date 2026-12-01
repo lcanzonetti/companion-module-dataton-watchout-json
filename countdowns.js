@@ -18,6 +18,7 @@
  *  - instance.countdownCues:  { ['timelineId/cueId']: entry } every active countdown, for per-cue variables
  *  - instance.countdownVarCache: last value sent for each countdown-related variable, so that the
  *    10 Hz stream only reaches Companion when the displayed text actually changes (about once a second).
+ *    The same change detection drives the 'timelineCountdownValue' feedback re-check.
  */
 
 const PHASES = ['pre', 'last10', 'last5', 'reached']
@@ -171,14 +172,19 @@ function updateCountdowns(instance, list) {
 	}
 
 	const changed = {}
+	let timeChanged = false
 	for (const [id, value] of Object.entries(values)) {
 		if (instance.countdownVarCache[id] !== value) {
 			changed[id] = value
 			instance.countdownVarCache[id] = value
+			if (id.endsWith('_countdown')) timeChanged = true
 		}
 	}
 	if (Object.keys(changed).length > 0) instance.setVariableValues(changed)
 	if (phaseChanged) instance.checkFeedbacks('timelineCountdownColors')
+	// The value feedback shows the same text as timeline_<id>_countdown: re-check it only when that
+	// text changes (about once a second), not on every 10 Hz message.
+	if (timeChanged) instance.checkFeedbacks('timelineCountdownValue')
 }
 
 module.exports = {

@@ -5,20 +5,20 @@ __metadata:
   version: 10
   cacheKey: 10
 
-"@companion-module/base@npm:~1.11.0":
-  version: 1.11.3
-  resolution: "@companion-module/base@npm:1.11.3"
+"@companion-module/base@npm:~1.13.5":
+  version: 1.13.6
+  resolution: "@companion-module/base@npm:1.13.6"
   dependencies:
     ajv: "npm:^8.17.1"
     colord: "npm:^2.9.3"
     ejson: "npm:^2.2.3"
     eventemitter3: "npm:^5.0.1"
     mimic-fn: "npm:^3.1.0"
-    nanoid: "npm:^3.3.8"
+    nanoid: "npm:^3.3.11"
     p-queue: "npm:^6.6.2"
     p-timeout: "npm:^4.1.0"
     tslib: "npm:^2.8.1"
-  checksum: 10/5500433edc61499c5bf900804e0e4389c9932e6dfc0ffdbd1dbc6618674eb63dc9b6cc4b514da24cf3c81959ec525f06bdd959010b1d77aae378e8aba2aec274
+  checksum: 10/96a1335927f946ae577dc9e5286dc27e335180d5d37b1592a56abcbeb5edb4ff657fa580653ed3ad0a2a3902000212da5402ca5c43f73781ca1003df438c5c97
   languageName: node
   linkType: hard
 
@@ -766,7 +766,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "dataton-watchout-json@workspace:."
   dependencies:
-    "@companion-module/base": "npm:~1.11.0"
+    "@companion-module/base": "npm:~1.13.5"
     "@companion-module/tools": "npm:^2.8.0"
     eslint: "npm:^9.28.0"
     eventsource: "npm:^4.0.0"
@@ -1572,12 +1572,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nanoid@npm:^3.3.8":
-  version: 3.3.18
-  resolution: "nanoid@npm:3.3.18"
+"nanoid@npm:^3.3.11":
+  version: 3.3.20
+  resolution: "nanoid@npm:3.3.20"
   bin:
     nanoid: bin/nanoid.cjs
-  checksum: 10/1b3b4fdac831b92b56d1dbe8b1e63a372432faf86ea383134e3b53141ef8108a60b7f84343b5cefecac9550bb74edf8164da93ea07d1c4f757039bc75d8a5d9e
+  checksum: 10/b19641487fc25325189175226a4b9fcc8da39989c6a39fd35921802158d6b1725d59d8454a4e30643d2bb4837382cac11ee129417282678a67f8394b31c228d9
   languageName: node
   linkType: hard
 
