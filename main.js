@@ -28,6 +28,9 @@ class ModuleInstance extends InstanceBase {
 		this.baseUrl = ''
 		this.sseUrl = ''
 		this.playbackStatus = []
+		// True once the first playbackState message of the current SSE connection has arrived.
+		// Watchout sends the state of ALL timelines in that first message, then only the ones that change.
+		this.playbackSnapshotReceived = false
 		this.mediaPresetsActive = []
 		// Countdown state (see countdowns.js)
 		this.countdowns = {}
@@ -70,6 +73,8 @@ class ModuleInstance extends InstanceBase {
 
 				this.log('debug', 'SSE connection opened')
 				this.connected = true
+				// A new connection starts with a full state message again
+				this.playbackSnapshotReceived = false
 				this.updateStatus(InstanceStatus.Ok, 'Connected via SSE')
 			}
 
@@ -86,6 +91,7 @@ class ModuleInstance extends InstanceBase {
 				const wasConnected = this.connected
 
 				this.connected = false
+				this.playbackSnapshotReceived = false
 
 				// Countdowns only arrive through SSE: without it the last values would freeze on the buttons
 				updateCountdowns(this, [])
@@ -233,6 +239,28 @@ class ModuleInstance extends InstanceBase {
 	}
 
 	/**
+	 * Playback status of a timeline: 'run', 'pause' or 'stop', or undefined if not known.
+	 *
+	 * Watchout's /v2/sse stream sends the state of every timeline once when the connection opens,
+	 * then only the timelines whose state changes. A timeline created after that first message
+	 * therefore never appears until it is played. If it exists in the show but not in the state
+	 * received since the connection opened, it cannot have changed state, so it is stopped.
+	 * Without the first full message (SSE down), its state stays unknown.
+	 * @param {string} timelineId - Watchout timeline ID
+	 * @returns {string|undefined}
+	 */
+	getTimelineStatus(timelineId) {
+		const timeline = this.playbackStatus.find((t) => t.id === timelineId)
+		if (timeline && timeline.playbackStatus !== undefined && timeline.playbackStatus !== null) {
+			return timeline.playbackStatus.toString()
+		}
+		if (this.playbackSnapshotReceived && this.show && this.show.timelines && this.show.timelines[timelineId]) {
+			return 'stop'
+		}
+		return undefined
+	}
+
+	/**
 	 * Handles SSE parse events.
 	 * Updates state and variables based on event kind.
 	 * @param {*} event - The SSE event object.
@@ -262,6 +290,7 @@ class ModuleInstance extends InstanceBase {
 
 					if (collectedData.value && collectedData.value.timelines) {
 						this.updateTimelinesFromArray(collectedData.value.timelines)
+						this.playbackSnapshotReceived = true
 						this.checkFeedbacks('timeLineState', 'timelineStateColors')
 					}
 					break
@@ -326,6 +355,10 @@ class ModuleInstance extends InstanceBase {
 				// timeline list from connection start until the connection was restarted.
 				if (this.refreshDefinitions(false)) {
 					this.log('info', 'Show structure changed: actions, feedbacks and presets updated')
+					// Forget the state of deleted timelines (Watchout reuses IDs), and re-evaluate the
+					// state feedbacks: new timelines are now known to the show, so they resolve to 'stop'.
+					this.playbackStatus = this.playbackStatus.filter((t) => this.show.timelines[t.id] !== undefined)
+					this.checkFeedbacks('timeLineState', 'timelineStateColors')
 				}
 				this.updateVariables()
 

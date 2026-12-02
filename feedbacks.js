@@ -59,17 +59,14 @@ const countdownPhaseOptions = (phase, label) => {
 }
 
 /**
- * Looks up the last known playback status of a timeline.
- * Watchout 7 reports the status as a string: 'run', 'pause' or 'stop'.
+ * Looks up the playback status of a timeline ('run', 'pause' or 'stop').
+ * The logic lives in main.js (ModuleInstance.getTimelineStatus) so actions and feedbacks agree,
+ * including for timelines created after connecting, which are reported as 'stop'.
  * @param {Object} instance - The module instance object.
  * @param {string} timelineId - The Watchout timeline ID.
- * @returns {string|undefined} The status, or undefined if no state has been received for this timeline yet.
+ * @returns {string|undefined} The status, or undefined if it is not known.
  */
-const getTimelineStatus = (instance, timelineId) => {
-	if (!Array.isArray(instance.playbackStatus)) return undefined
-	const timeline = instance.playbackStatus.find((t) => t.id === timelineId)
-	return timeline && timeline.playbackStatus !== undefined ? timeline.playbackStatus.toString() : undefined
-}
+const getTimelineStatus = (instance, timelineId) => instance.getTimelineStatus(timelineId)
 
 /**
  * Defines feedbacks for the Companion Watchout module.

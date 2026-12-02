@@ -112,10 +112,10 @@ const getActions = (instance) => {
 			let actionToSend = instance.config.defaultToggleBehavior || 'play' // Default action
 
 			// Find the timeline and determine the correct toggle action
-			const timeline = instance.playbackStatus.find((tl) => tl.id === action.options.timeline)
-			if (timeline && timeline.playbackStatus === 'run') {
+			const status = instance.getTimelineStatus(action.options.timeline)
+			if (status === 'run') {
 				actionToSend = 'pause'
-			} else if (timeline && timeline.playbackStatus === 'pause') {
+			} else if (status === 'pause') {
 				actionToSend = 'play'
 			}
 
@@ -158,16 +158,13 @@ const getActions = (instance) => {
 		 * @param {Object} action - The action object with options.
 		 */
 		callback: async (action) => {
-			// Use for...of instead of forEach for proper async/await handling
-			for (const timeline of instance.playbackStatus) {
-				if (timeline.id === action.options.timeline && timeline.playbackStatus.toString() === action.options.status) {
-					instance.log('debug', `API send: ${instance.baseUrl}/play/${action.options.timeline}`)
-					try {
-						await fetch(`${instance.baseUrl}/play/${action.options.timeline}`, { method: 'POST' })
-					} catch (error) {
-						instance.log('error', `Failed to send play action: ${error.message}`)
-					}
-					break // Only play the first matching timeline
+			// getTimelineStatus also covers timelines created after connecting (reported as 'stop')
+			if (instance.getTimelineStatus(action.options.timeline) === action.options.status) {
+				instance.log('debug', `API send: ${instance.baseUrl}/play/${action.options.timeline}`)
+				try {
+					await fetch(`${instance.baseUrl}/play/${action.options.timeline}`, { method: 'POST' })
+				} catch (error) {
+					instance.log('error', `Failed to send play action: ${error.message}`)
 				}
 			}
 		},
@@ -210,16 +207,13 @@ const getActions = (instance) => {
 		 * @param {Object} action - The action object with options.
 		 */
 		callback: async (action) => {
-			// Use for...of instead of forEach for proper async/await handling
-			for (const timeline of instance.playbackStatus) {
-				if (timeline.id === action.options.timeline2 && timeline.playbackStatus.toString() === action.options.status) {
-					instance.log('debug', `API send: ${instance.baseUrl}/play/${action.options.timeline1}`)
-					try {
-						await fetch(`${instance.baseUrl}/play/${action.options.timeline1}`, { method: 'POST' })
-					} catch (error) {
-						instance.log('error', `Failed to send play action: ${error.message}`)
-					}
-					break // Only play the first matching timeline
+			// getTimelineStatus also covers timelines created after connecting (reported as 'stop')
+			if (instance.getTimelineStatus(action.options.timeline2) === action.options.status) {
+				instance.log('debug', `API send: ${instance.baseUrl}/play/${action.options.timeline1}`)
+				try {
+					await fetch(`${instance.baseUrl}/play/${action.options.timeline1}`, { method: 'POST' })
+				} catch (error) {
+					instance.log('error', `Failed to send play action: ${error.message}`)
 				}
 			}
 		},
