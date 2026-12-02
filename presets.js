@@ -261,6 +261,28 @@ const getPresets = (instance) => {
 		const key = timeline.id
 		const sortIndex = String(index + 1).padStart(3, '0') // 001, 002, 003, etc.
 		// instance.log('debug', `Creating presets for timeline: ID=${key}, Name="${timeline.name}", Sort=${sortIndex}`)
+
+		/**
+		 * Feedback shared by the Play, Pause, Toggle and Stop presets: the combined timeline state
+		 * feedback with its default colors from feedbacks.js (green = running, yellow = paused,
+		 * red = stopped), so every timeline button shows the state the same way.
+		 * A function, so each preset gets its own copy of the options.
+		 */
+		const timelineStateFeedbacks = () => [
+			{
+				feedbackId: 'timelineStateColors',
+				options: {
+					timeline: key,
+					runfg: TIMELINE_STATE_COLORS.run.fg,
+					runbg: TIMELINE_STATE_COLORS.run.bg,
+					pausefg: TIMELINE_STATE_COLORS.pause.fg,
+					pausebg: TIMELINE_STATE_COLORS.pause.bg,
+					styleStop: true,
+					stopfg: TIMELINE_STATE_COLORS.stop.fg,
+					stopbg: TIMELINE_STATE_COLORS.stop.bg,
+				},
+			},
+		]
 		
 		/**
 		 * Preset: Play timeline
@@ -290,23 +312,7 @@ const getPresets = (instance) => {
 					up: [],
 				},
 			],
-			// One combined feedback instead of two boolean ones (run + pause).
-			// styleStop: false keeps the black base style when stopped, as before.
-			feedbacks: [
-				{
-					feedbackId: 'timelineStateColors',
-					options: {
-						timeline: key,
-						runfg: TIMELINE_STATE_COLORS.run.fg,
-						runbg: TIMELINE_STATE_COLORS.run.bg,
-						pausefg: TIMELINE_STATE_COLORS.pause.fg,
-						pausebg: TIMELINE_STATE_COLORS.pause.bg,
-						styleStop: false,
-						stopfg: TIMELINE_STATE_COLORS.stop.fg,
-						stopbg: TIMELINE_STATE_COLORS.stop.bg,
-					},
-				},
-			],
+			feedbacks: timelineStateFeedbacks(),
 		}
 		/**
 		 * Preset: Pause timeline
@@ -336,19 +342,7 @@ const getPresets = (instance) => {
 					up: [],
 				},
 			],
-			feedbacks: [
-				{
-					feedbackId: 'timeLineState',
-					options: {
-						timeline: key,
-						playbackStatus: 'pause',
-					},
-					style: {
-						color: combineRgb(0, 0, 0),
-						bgcolor: combineRgb(255, 255, 0),
-					},
-				},
-			],
+			feedbacks: timelineStateFeedbacks(),
 		}
 		/**
 		 * Preset: Toggle timeline
@@ -377,23 +371,7 @@ const getPresets = (instance) => {
 					up: [],
 				},
 			],
-			// One combined feedback instead of two boolean ones (run + pause).
-			// styleStop: false keeps the black base style when stopped, as before.
-			feedbacks: [
-				{
-					feedbackId: 'timelineStateColors',
-					options: {
-						timeline: key,
-						runfg: TIMELINE_STATE_COLORS.run.fg,
-						runbg: TIMELINE_STATE_COLORS.run.bg,
-						pausefg: TIMELINE_STATE_COLORS.pause.fg,
-						pausebg: TIMELINE_STATE_COLORS.pause.bg,
-						styleStop: false,
-						stopfg: TIMELINE_STATE_COLORS.stop.fg,
-						stopbg: TIMELINE_STATE_COLORS.stop.bg,
-					},
-				},
-			],
+			feedbacks: timelineStateFeedbacks(),
 		}
 		/**
 		 * Preset: Stop timeline
@@ -423,19 +401,7 @@ const getPresets = (instance) => {
 					up: [],
 				},
 			],
-			feedbacks: [
-				{
-					feedbackId: 'timeLineState',
-					options: {
-						timeline: key,
-						playbackStatus: 'stop',
-					},
-					style: {
-					color: combineRgb(255, 255, 255),
-					bgcolor: combineRgb(0, 0, 204),
-				},
-			},
-		],
+			feedbacks: timelineStateFeedbacks(),
 	}
 		/**
 		 * Preset: Countdown display (no action)
