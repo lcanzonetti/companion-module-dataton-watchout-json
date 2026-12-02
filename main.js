@@ -5,6 +5,7 @@ const { getActions } = require('./actions')
 const { getPresets } = require('./presets')
 const UpdateFeedbacks = require('./feedbacks.js')
 const { createVariableDefinitions, setDynamicVariables } = require('./variables.js')
+const { updateCountdowns } = require('./countdowns.js')
 
 /**
  * Main module instance for the Companion Watchout integration.
@@ -27,7 +28,16 @@ class ModuleInstance extends InstanceBase {
 		this.baseUrl = ''
 		this.sseUrl = ''
 		this.playbackStatus = []
+		// True once the first playbackState message of the current SSE connection has arrived.
+		// Watchout sends the state of ALL timelines in that first message, then only the ones that change.
+		this.playbackSnapshotReceived = false
 		this.mediaPresetsActive = []
+		// Countdown state (see countdowns.js)
+		this.countdowns = {}
+		this.countdownCues = {}
+		this.countdownVarCache = {}
+		// Fingerprint of the show structure the action/feedback/preset definitions were last built from
+		this.structureSignature = null
 		this.CHOICES_TIMELINES = []
 		this.CHOICES_CUES = []
 		this.CHOICES_SNAPSHOTS = []
@@ -63,6 +73,8 @@ class ModuleInstance extends InstanceBase {
 
 				this.log('debug', 'SSE connection opened')
 				this.connected = true
+				// A new connection starts with a full state message again
+				this.playbackSnapshotReceived = false
 				this.updateStatus(InstanceStatus.Ok, 'Connected via SSE')
 			}
 
@@ -79,6 +91,10 @@ class ModuleInstance extends InstanceBase {
 				const wasConnected = this.connected
 
 				this.connected = false
+				this.playbackSnapshotReceived = false
+
+				// Countdowns only arrive through SSE: without it the last values would freeze on the buttons
+				updateCountdowns(this, [])
 
 				if (readyState === EventSource.CONNECTING) {
 					this.log(wasConnected ? 'warn' : 'debug', `SSE reconnecting: ${message}`)
@@ -171,10 +187,8 @@ class ModuleInstance extends InstanceBase {
 				}
 
 				this.log('debug', 'Show info loaded successfully')
-				this.updateActions()
+				this.refreshDefinitions(true)
 				this.updateVariables()
-				this.updatePresets()
-				this.updateFeedbacks()
 
 				// Now that we have the show info, we can start the SSE stream
 				this.readSSEStream(this.sseUrl)
@@ -225,6 +239,28 @@ class ModuleInstance extends InstanceBase {
 	}
 
 	/**
+	 * Playback status of a timeline: 'run', 'pause' or 'stop', or undefined if not known.
+	 *
+	 * Watchout's /v2/sse stream sends the state of every timeline once when the connection opens,
+	 * then only the timelines whose state changes. A timeline created after that first message
+	 * therefore never appears until it is played. If it exists in the show but not in the state
+	 * received since the connection opened, it cannot have changed state, so it is stopped.
+	 * Without the first full message (SSE down), its state stays unknown.
+	 * @param {string} timelineId - Watchout timeline ID
+	 * @returns {string|undefined}
+	 */
+	getTimelineStatus(timelineId) {
+		const timeline = this.playbackStatus.find((t) => t.id === timelineId)
+		if (timeline && timeline.playbackStatus !== undefined && timeline.playbackStatus !== null) {
+			return timeline.playbackStatus.toString()
+		}
+		if (this.playbackSnapshotReceived && this.show && this.show.timelines && this.show.timelines[timelineId]) {
+			return 'stop'
+		}
+		return undefined
+	}
+
+	/**
 	 * Handles SSE parse events.
 	 * Updates state and variables based on event kind.
 	 * @param {*} event - The SSE event object.
@@ -238,14 +274,9 @@ class ModuleInstance extends InstanceBase {
 			const collectedData = JSON.parse(event.data)
 			switch (collectedData.kind) {
 				case 'timelineCountdowns':
-					// console.log('timelineCountdowns event received', JSON.stringify(collectedData.value))
+					// Full list of active countdowns, about 10x per second, e.g.
 					// [{"timelineId":"12","timelineName":"DEMO Vibes","cueId":"5","cueName":null,"delta":-16475,"status":"pre"}]
-					if (collectedData.value && collectedData.value.length > 0) {
-						const countdown = collectedData.value[0]
-						this.setVariableValues({
-							[`timeline_${countdown.timelineId}_cue_${countdown.cueId}`]: this.msToTime(countdown.delta),
-						})
-					}
+					updateCountdowns(this, collectedData.value)
 					break
 
 				case 'playbackState':
@@ -259,7 +290,8 @@ class ModuleInstance extends InstanceBase {
 
 					if (collectedData.value && collectedData.value.timelines) {
 						this.updateTimelinesFromArray(collectedData.value.timelines)
-						this.checkFeedbacks('timeLineState')
+						this.playbackSnapshotReceived = true
+						this.checkFeedbacks('timeLineState', 'timelineStateColors')
 					}
 					break
 
@@ -309,6 +341,7 @@ class ModuleInstance extends InstanceBase {
 
 		this.pollingShowInfo = setInterval(async () => {
 			try {
+				const previousCueSets = JSON.stringify(this.cueSets)
 				await this.getShowInfo()
 
 				if (!this.connected && !this.es && this.sseUrl) {
@@ -316,10 +349,23 @@ class ModuleInstance extends InstanceBase {
 					this.readSSEStream(this.sseUrl)
 				}
 
-				// Update UI elements when timeline structure changes
-				this.updateActions()
+				// Rebuild actions, feedbacks and presets only when the show structure changed
+				// (timelines/cues added, removed or renamed, cue sets, media presets).
+				// Before, feedbacks were never rebuilt here, so their dropdowns kept the
+				// timeline list from connection start until the connection was restarted.
+				if (this.refreshDefinitions(false)) {
+					this.log('info', 'Show structure changed: actions, feedbacks and presets updated')
+					// Forget the state of deleted timelines (Watchout reuses IDs), and re-evaluate the
+					// state feedbacks: new timelines are now known to the show, so they resolve to 'stop'.
+					this.playbackStatus = this.playbackStatus.filter((t) => this.show.timelines[t.id] !== undefined)
+					this.checkFeedbacks('timeLineState', 'timelineStateColors')
+				}
 				this.updateVariables()
-				this.updatePresets()
+
+				// The cue set state is only read by this poll (it is not in the SSE stream)
+				if (JSON.stringify(this.cueSets) !== previousCueSets) {
+					this.checkFeedbacks('cueSetActive')
+				}
 			} catch (error) {
 				this.log('debug', `Polling show info failed: ${error.message}`)
 			}
@@ -341,7 +387,7 @@ class ModuleInstance extends InstanceBase {
 			this.setVariableValues({
 				heartbeat: date.toString(),
 			})
-			this.checkFeedbacks('timeLineState')
+			this.checkFeedbacks('timeLineState', 'timelineStateColors')
 		} catch (e) {
 			this.log('error', `API heartbeat Request failed (${e.message})`)
 			this.updateStatus(InstanceStatus.UnknownError, e.code)
@@ -457,6 +503,7 @@ class ModuleInstance extends InstanceBase {
 
 		// Reset connection state
 		this.connected = false
+		updateCountdowns(this, [])
 
 		// Re-initialize with new config
 		await this.init(config)
@@ -533,6 +580,37 @@ class ModuleInstance extends InstanceBase {
 		}
 
 		return timelines
+	}
+
+	/**
+	 * Fingerprint of everything the action, feedback and preset definitions are built from:
+	 * timelines (in display order, which also reflects the "sort on name" option), their cues,
+	 * cue set names and media presets. Runtime state (playback, active cue set variant) is
+	 * deliberately left out, so it does not trigger rebuilds.
+	 * @returns {string}
+	 */
+	getStructureSignature() {
+		return JSON.stringify({
+			timelines: this.getSortedTimelines().map((t) => [t.id, t.name, t.data.cues || null]),
+			cueSets: Object.keys(this.cueSets || {}).sort(),
+			mediaPresets: (this.snapshots && this.snapshots.presets) || null,
+		})
+	}
+
+	/**
+	 * Rebuilds action, feedback and preset definitions if the show structure changed since the last build.
+	 * Order matters: updateActions() fills the CHOICES_* lists that the feedback dropdowns use.
+	 * @param {boolean} force - rebuild even if nothing changed (connection start / config change)
+	 * @returns {boolean} true if the definitions were rebuilt
+	 */
+	refreshDefinitions(force) {
+		const signature = this.getStructureSignature()
+		if (!force && signature === this.structureSignature) return false
+		this.structureSignature = signature
+		this.updateActions()
+		this.updateFeedbacks()
+		this.updatePresets()
+		return true
 	}
 
 	/**

@@ -1,3 +1,5 @@
+const { getCountdownVariableValues, timelineVarId, timelinePhaseVarId } = require('./countdowns.js')
+
 const createVariableDefinitions = (instance) => {
 	instance.setVariableDefinitions([
 		{ variableId: 'heartbeat', name: 'Last reply from Watchout' },
@@ -29,6 +31,12 @@ const setDynamicVariables = (instance) => {
 				if (element && element.name) {
 					dynamicVariables.push({ variableId: `${key}`, name: `Timeline ${element.name}` })
 					valuesVariables[key] = element.name
+					// Countdown of the timeline's Count Down / Count Up marker (values: see countdowns.js)
+					dynamicVariables.push({ variableId: timelineVarId(key), name: `Countdown (Timeline ${element.name})` })
+					dynamicVariables.push({
+						variableId: timelinePhaseVarId(key),
+						name: `Countdown phase: pre/last10/last5/reached (Timeline ${element.name})`,
+					})
 				}
 			}
 		}
@@ -55,6 +63,12 @@ const setDynamicVariables = (instance) => {
 		{ variableId: 'show_name', name: 'Show name' },
 		...dynamicVariables,
 	])
+
+	// Live countdown values win over the cue names set above, so this 10 s poll never
+	// overwrites a running countdown. Keep the cache in sync with what is sent.
+	const countdownValues = getCountdownVariableValues(instance)
+	Object.assign(valuesVariables, countdownValues)
+	Object.assign(instance.countdownVarCache, countdownValues)
 
 	// Set variable values
 	instance.setVariableValues(valuesVariables)
