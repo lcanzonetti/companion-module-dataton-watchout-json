@@ -292,11 +292,10 @@ const getPresets = (instance) => {
 			category: 'Play',
 			name: `Play timeline`,
 			style: {
-				text: `\\n$(watchout-json:${key})`,
+				text: `$(watchout-json:${key})`,
 				size: '14px',
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(0, 0, 0),
-				png64: 'iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAC4jAAAuIwF4pT92AAADdklEQVR4nO3YT2gcVRzA8e/vzeySxPontQasiQE1FkWqBfHfxXpSaUNExUPx4kUPBRGtp6YipBQRq9SD54JCqQcFG6lCvYiYosWj1WoViuh6iDWJlTW7+34ys02g2938tuKlj9/nMrszO+/w5c3smxGU0k0LMPkj1AMMAAKbY5RJhQcQbgGG27s5C5xGmSMwGxv6TcjaB2Yn4Ker2uPpysCXubxzh8CdUWUPMIlQ7XLOBmAC4RGUV0Ims6B7gRMkKKx8aErxRXbmKl8AT0DXOJ0yhClEPg8qLzZXR0tH/ugp0AjrWjIdhZniUvkPBjWw/95fZP0m1elyjNtIQr5lAVpBHl+GmWIWdVqOSlSoBgjSO18ERv9i98amfNdq6XskIixFhv+GA93iNFXZOvIc2za+TB4Gqbd0zZtvcYnFKm/KACMkIlCRpxBGLz6kqMJ91z7D1A2vs2vTl9y9/jGasT2riuM9XKdBniYRxW11aq0fLMdz5XZ06C6evflDdk7MMn7FFuqt9gzrRoTtJCIo3H4pJ9xx9bZyNu0YP8BwZay893RSLddNSQgC55d2/auEAbaOPM+O8XdolbPowpkkyjoSUSwUl86vkvsWtcHc/EE+rb1WLoQ6KbSvywTkIpxU5cZ+T/h+8RhHft3DqaXj5KE9QCcJnCYRuSofAQ/3+kE1DJXbWv0kR3+b4ev5Q+V9ZyAr9nZfF0nkYxKRE/QwUaaB6y88JIgoJ/44xLeLR/ms9haLzaUyTN4jTEGFecn0XRKRD8G8Bl5otDjcuVjMRTj2+9urK+nBbO0HkYpCHXada1IjEfnPY8VG38//lM0bzrJbOx44q8X/XB9EoTbEG8sVPUhCZOUfemwRnvxBXmoIe6X9SuhSNDLl1Q9u1X1nrkzrfdDqfMkUouj+f3J9EMqbbOxzjE9CxkOa6b6s3zMu5xdmEb4i6vaQcU9UKV6a3a/KuMA1xXEVFoAzAY43RI9kwlxxEaYxXy4m2uN5yrUl+A7w/+WBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IEMHsjggQweyOCBDB7I4IFY278IffcsVrnVjAAAAABJRU5ErkJggg==',
 			},
 			steps: [
 				{
@@ -322,11 +321,10 @@ const getPresets = (instance) => {
 			category: 'Pause',
 			name: `Pause timeline`,
 			style: {
-				text: `\\n$(watchout-json:${key})`,
+				text: `$(watchout-json:${key})`,
 				size: '14px',
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(0, 0, 0),
-				png64: 'iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAC4jAAAuIwF4pT92AAAB80lEQVR4nO3YzWoTURyG8Wdm+oEkNI2lKRbsDbl3L+69DkEQxFUXbtyIl+IVuBWDSj/MJMaSscnMKSdN6aS2eRXcOLy/RcjJ/BnIwyFhThJC4Mrp5+Rl2uZJp8s0TaAoyMY539anPCXhw3wy8Gi2zqutHbqbG5RlCaOcjAkvdh6G5zRMUg+Uj5Kf3Q6tcrFOgaqCL31epynPsgxC4P3ePo9jwCreYDF3ckx/txcOaJi1+mKrw1kJrat1FV9S2D9gwiIGMIlv5tfmGwpi0Pu7nNFAS4FigOv9dC3ulrrbZpIbM40MdNsXX/X53878j+LPh63gQIIDCQ4kOJDgQIIDCQ4kOJDgQIID/YuH1eTG+k9mGrmDwh3PnGUFVbwY7p6pQjOfV5d20HhEe7tzeb5TPzD72udelkK2No/U2ntweQRSPzA7PqHd69HsHTT7wZt8yJjAIIVBUTAcHPFxO+VdPEXbmMLmjLeDIz79OmcYZ6qK/Pspw6zgkAZaOnK13/lfTHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYEEBxIcSHAgwYFY7QLsEXoNuREH4wAAAABJRU5ErkJggg==',
 			},
 			steps: [
 				{
@@ -352,11 +350,10 @@ const getPresets = (instance) => {
 			category: 'Toggle',
 			name: `Toggle timeline`,
 			style: {
-				text: `\\n$(watchout-json:${key})`,
+				text: `$(watchout-json:${key})`,
 				size: '14px',
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(0, 0, 0),
-				png64: 'iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAC4jAAAuIwF4pT92AAADBElEQVR4nO3Y30tTYRjA8e/54dSm04yiLDJFyQiMirwJdhMGwQiKqKuCEdRt1/0B9Q90VzHqKoqgi9FFUBeLggqiCKRfIkVCaIlrzs3t7LzxHpSibM9uOzyfq7m958C+PG7vO8cYg/o3t8lrCvDXejKdz3UDZ4BjwE5gXQv3qgAfgHvAjUImu0AMOH/+i6XzuXHgKjAmXVwLGwTG4DkO9i6hMbS7nv37LXCukMk+Jk6B0vncHuAR0NfsIgNUGwEjXb0c2ridHckUtTDkdXGWR3NfKNaXbagSMFHIZJ8Rh0DpfK4DeArslS6qNAKObhni/OAYqbZENEUORJP0cbHI5XfP+VhesJHsJB0oZLKLxOBD+mQrcaphwMEN/VwY3kfC9VgM6tE02Wj28VCyh4uj46xva6dhwlHgNP+xPwM1ZYCE43Fq205cxyEw4V9rlhp1hpM9HNk8yHLYsE+dICaBdkuLgzCkv7OLwWRq9c2vqW5C9vduiibMwAgxCZSSFocYUn4i+qZqtsEMDXT5bavrksQkUEle7FAKatH0OI7T9KbloL66rkxMAk1Ki33XZaayyKfyj2g6/qXN9XhZnIv2SQ5MEZNAd6TFjt0cmga3Z95jMPjO3yeVdZ7P9FKR+1+nVyPe5T/2+zu8BbyRLuhwfR5/m+HK1KvoW8x+1nR4Pp2eT7ef4HOlxKV3L/heq+I5rj163CRGO+n9wEOgp5Wd9K5UHxMbB9jamaQehkyW5nkw+4n5WtVOzxJwuJDJPiFmZ7GDwDXAbvJaPotZjegs5trJmVo5i9ljC7EKZKXzuV7gLHAcGAA6W7hXFfi8cpq/XshkvxEDawZSv+gPZgINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDSTQQAINJNBAAg0k0EACDURzPwEeDfqak7oTSwAAAABJRU5ErkJggg==',
 			},
 			steps: [
 				{
@@ -381,11 +378,10 @@ const getPresets = (instance) => {
 			category: 'Stop',
 			name: `Stop timeline`,
 			style: {
-				text: `\\n$(watchout-json:${key})`,
+				text: `$(watchout-json:${key})`,
 				size: '14px',
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(0, 0, 0),
-				png64: 'iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAC4jAAAuIwF4pT92AAAAt0lEQVR4nO3YIQ4DMQwAwbjq/7/s4oLLSoXVDLPCVjbJ7O7h2evyhkDt/TXN/H5vu3P+kA0KAgWBgkBBoCBQECgIFAQKAgWBgkBh/Afd2aAgUBAoCBQECgIFgYJAQaAgUBAoCBQECgIFgYJAQaAgUBAoCBQECgIFgYJAQaAgUBAoCBQECgIFgYJAQaAgUBAoCBQECgIFgYJAQaAgUBAoCBQECgIFgYJAQaAgUBAoCBQECgIFgc7dB38yCYt6iY9EAAAAAElFTkSuQmCC',
 			},
 			steps: [
 				{

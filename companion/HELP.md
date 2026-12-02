@@ -107,13 +107,13 @@ The module includes comprehensive presets organized by category:
 
 ### Timeline Control (Per Timeline)
 
-- **Play [Timeline Name]**: Play button with green play icon
+- **Play [Timeline Name]**: Play button
 - **Pause [Timeline Name]**: Pause button
 - **Stop [Timeline Name]**: Stop button
 - **Toggle [Timeline Name]**: Smart play/pause toggle
 - **Countdown [Timeline Name]**: Display only (no action): timeline name plus countdown time, colored by countdown phase
 
-Play, Pause, Stop and Toggle buttons all use the **Timeline State: Play/Pause/Stop colors** feedback with its default colors: green while running, yellow while paused, red while stopped.
+Play, Pause, Stop and Toggle buttons all use the **Timeline State: Play/Pause/Stop colors** feedback with its default colors: green while running, yellow while paused, red while stopped. They show only the timeline name (no icons), so the action is told apart by where you place the button.
 
 ### Show Management
 
