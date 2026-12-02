@@ -332,25 +332,33 @@ const getActions = (instance) => {
 				label: 'Variant Name',
 				id: 'variant_name',
 				default: '',
-				tooltip: 'The name of the variant to be used',
+				tooltip: 'The name of the variant to be used. Variables are allowed, e.g. $(dataentry:entry_last)',
+				// Before, this field took no variables: the text "$(...)" itself was sent to Watchout
+				useVariables: { local: true },
 			},
 		],
 		/**
 		 * Sets the group state by cue group and variant name.
 		 * @param {Object} action - The action object with options.
+		 * @param {Object} context - Companion callback context, used to replace variables in the variant name.
 		 */
-		callback: async (action) => {
-			instance.log(
-				'debug',
-				`API send: ${instance.baseUrl}/cue-group-state/by-name/${action.options.cue_group}/${action.options.variant_name}`,
-			)
+		callback: async (action, context) => {
+			const cueGroup = String(action.options.cue_group ?? '')
+			// Replace $(connection:variable) with its current value; trim spaces/newlines a variable may carry
+			const variantName = (await context.parseVariablesInString(String(action.options.variant_name ?? ''))).trim()
+			if (!variantName) {
+				instance.log('warn', `Set group state: variant name for "${cueGroup}" is empty, nothing sent`)
+				return
+			}
+			// Encode both names: a variable value may contain characters like / ? # that would break the URL
+			const url = `${instance.baseUrl}/cue-group-state/by-name/${encodeURIComponent(cueGroup)}/${encodeURIComponent(variantName)}`
+			instance.log('debug', `API send: ${url}`)
 			try {
-				const response = await fetch(
-					`${instance.baseUrl}/cue-group-state/by-name/${action.options.cue_group}/${action.options.variant_name}`,
-					{ method: 'POST' },
-				)
+				const response = await fetch(url, { method: 'POST' })
 				if (!response.ok) {
-					throw new Error(`POST failed: ${response.statusText}`)
+					throw new Error(
+						`POST failed (${response.status} ${response.statusText}) for cue group "${cueGroup}", variant "${variantName}"`,
+					)
 				}
 
 				const response2 = await fetch(`${instance.baseUrl}/cue-group-state/by-name`, { method: 'GET' })
@@ -448,10 +456,12 @@ const getActions = (instance) => {
 		 * Sends a shutdown command to the specified node IP.
 		 * @param {Object} action - The action object with options.
 		 */
-		callback: async (action) => {
-			instance.log('debug', `API send: http://${action.options.ip}:3017/v0/shutdown`)
+		callback: async (action, context) => {
+			// The field offers variables, so replace them before use (this was missing)
+			const ip = (await context.parseVariablesInString(String(action.options.ip ?? ''))).trim()
+			instance.log('debug', `API send: http://${ip}:3017/v0/shutdown`)
 			try {
-				await fetch(`http://${action.options.ip}:3017/v0/shutdown`, { method: 'POST' })
+				await fetch(`http://${ip}:3017/v0/shutdown`, { method: 'POST' })
 			} catch (error) {
 				instance.log('error', `Failed to shutdown node: ${error.message}`)
 			}
@@ -476,10 +486,12 @@ const getActions = (instance) => {
 		 * Sends a restart command to the specified node IP.
 		 * @param {Object} action - The action object with options.
 		 */
-		callback: async (action) => {
-			instance.log('debug', `API send: http://${action.options.ip}:3017/v0/restart`)
+		callback: async (action, context) => {
+			// The field offers variables, so replace them before use (this was missing)
+			const ip = (await context.parseVariablesInString(String(action.options.ip ?? ''))).trim()
+			instance.log('debug', `API send: http://${ip}:3017/v0/restart`)
 			try {
-				await fetch(`http://${action.options.ip}:3017/v0/restart`, { method: 'POST' })
+				await fetch(`http://${ip}:3017/v0/restart`, { method: 'POST' })
 			} catch (error) {
 				instance.log('error', `Failed to restart services: ${error.message}`)
 			}

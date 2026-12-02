@@ -49,15 +49,15 @@ The module uses a **dual update system**:
 
 ### Cue Set Control
 
-- **Set group state by with variant**: Set a single cue group to a specific variant
+- **Set group state by with variant**: Set a single cue group to a specific variant. The variant name accepts variables, e.g. `$(dataentry:entry_last)`
 - **Set Multiple Cue Groups**: Set multiple cue group variants simultaneously using JSON
   - Format: `{"GroupName1": "VariantName1", "GroupName2": "VariantName2"}`
 - **Reset all cue groups by Name**: Reset all cue groups to their default state
 
 ### Node Management
 
-- **Shutdown node**: Shutdown a Watchout node by IP address
-- **Restart Services**: Restart services on a Watchout node by IP address
+- **Shutdown node**: Shutdown a Watchout node by IP address (variables allowed)
+- **Restart Services**: Restart services on a Watchout node by IP address (variables allowed)
 
 ## Variables
 
